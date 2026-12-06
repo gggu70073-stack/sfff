@@ -4,85 +4,429 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>من سيربح الشلن؟</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle,#174d88,#02091e 75%);color:white;font-family:Arial;text-align:center;min-height:100vh;padding:12px}
+body{
+ margin:0;padding:12px;min-height:100vh;
+ background:radial-gradient(circle,#174d88,#02091e 75%);
+ color:white;font-family:Arial;text-align:center
+}
 .screen{max-width:650px;margin:auto}
 h1{color:#ffd34e;text-shadow:0 0 15px #d99a00;font-size:30px}
-.panel{background:linear-gradient(135deg,#123c73,#06132e);border:2px solid #d8aa35;border-radius:16px;padding:17px;margin:14px 0}
-button{border:2px solid #e7bd4b;border-radius:12px;background:linear-gradient(135deg,#174c8e,#081a3e);color:white;padding:14px;font-size:17px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.start{background:linear-gradient(135deg,#e5b52d,#875400);font-size:22px;margin:20px}
-.hidden{display:none}
+.panel{
+ background:linear-gradient(135deg,#123c73,#06132e);
+ border:2px solid #d8aa35;border-radius:16px;
+ padding:17px;margin:14px 0
+}
+button{
+ border:2px solid #e7bd4b;border-radius:12px;
+ background:linear-gradient(135deg,#174c8e,#081a3e);
+ color:white;padding:13px;font-size:16px;
+ font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.45}
+button:active{transform:scale(.97)}
+.start{
+ background:linear-gradient(135deg,#e5b52d,#875400);
+ font-size:22px;margin:15px
+}
+.hidden{display:none!important}
+.menuButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #question{font-size:21px;line-height:1.7}
 .answers{display:grid;grid-template-columns:1fr;gap:10px;margin-top:15px}
 .answer{width:100%;text-align:right}
 .correct{background:#147a36!important}
 .wrong{background:#a51c28!important}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:15px 0}
-.tools button{font-size:14px;padding:10px}
+.tools button{font-size:13px;padding:10px}
 #ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:15px}
 .level{background:#102c55;border:1px solid #bd943c;padding:9px;border-radius:8px;font-size:13px}
 .level.active{background:#b47c12}
-#message{color:#ffdb60;min-height:28px;font-size:18px;margin:12px}
-
+#message{color:#ffdb60;min-height:28px;font-size:17px;margin:12px}
+.achievement,.task{
+ background:#102c55;border:1px solid #bd943c;
+ border-radius:12px;padding:12px;margin:8px 0;text-align:right
+}
+.achievement.unlocked,.task.done{
+ background:linear-gradient(135deg,#245b37,#123b2a);
+ border-color:#65d58a
+}
+.money{color:#ffdc61;font-size:21px;font-weight:bold}
 #developerWelcome{
-position:fixed;inset:0;z-index:99999;
-display:flex;align-items:center;justify-content:center;
-padding:18px;overflow:hidden;
-background:radial-gradient(ellipse at 50% 48%,#242424 0%,#101010 42%,#020203 100%);
-color:#f4f0e6;animation:welcomeFadeIn .45s ease-out both;
+ position:fixed;inset:0;z-index:99999;
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;background:radial-gradient(ellipse,#242424,#020203);
 }
-#developerWelcome:before,#developerWelcome:after{
-content:"";position:absolute;width:75vw;height:75vw;
-border-radius:50%;background:rgba(190,190,190,.055);
-filter:blur(65px);pointer-events:none;
-}
-#developerWelcome:before{top:-24%;left:-20%}
-#developerWelcome:after{bottom:-28%;right:-18%;background:rgba(170,135,65,.07)}
 .welcomeFrame{
-position:relative;z-index:1;width:min(100%,470px);
-min-height:min(88vh,850px);
-display:flex;flex-direction:column;align-items:center;
-justify-content:center;padding:24px 18px;
-border:1px solid rgba(205,165,76,.75);border-radius:22px;
-box-shadow:0 0 35px rgba(0,0,0,.8),inset 0 0 30px rgba(190,150,65,.055);
-background:linear-gradient(145deg,rgba(24,24,24,.92),rgba(4,4,5,.96));
+ width:min(100%,450px);padding:25px 18px;
+ border:1px solid #b9954e;border-radius:22px;
+ background:linear-gradient(145deg,#202020,#050505);
+ box-shadow:0 0 35px #000
 }
-.welcomeTitle{font-size:clamp(25px,6vw,38px);font-weight:900;color:#d8b56b;text-shadow:0 0 16px rgba(205,165,76,.25)}
-.welcomeName{margin:8px 0 18px;font-size:clamp(23px,5.5vw,33px);font-weight:900;color:#fff;letter-spacing:.3px}
+.welcomeTitle{font-size:27px;color:#d8b56b;font-weight:bold}
+.welcomeName{font-size:27px;margin:12px 0;color:white}
+.welcomeCaption{color:#c9ad72;margin:12px}
 .welcomePhoto{
-display:block;width:min(100%,330px);max-height:58vh;
-object-fit:contain;border:2px solid #b9954e;border-radius:14px;
-background:#080808;
-box-shadow:0 0 24px rgba(0,0,0,.75),0 0 18px rgba(190,150,65,.12);
+ width:min(100%,260px);height:270px;object-fit:cover;
+ border:2px solid #b9954e;border-radius:14px;
+ background:#080808
 }
-.welcomeCaption{margin-top:18px;color:#c9ad72;font-size:15px;font-weight:700}
-@keyframes welcomeFadeIn{from{opacity:0}to{opacity:1}}
-@media(max-height:650px){
-.welcomeFrame{min-height:94vh;padding:12px}
-.welcomePhoto{max-height:48vh}
-.welcomeName{margin:5px 0 10px}
-.welcomeCaption{margin-top:10px}
-}
-
-/* الإنجازات والمهام */
-.menuButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.achievement{
-background:#102c55;border:1px solid #bd943c;
-border-radius:12px;padding:12px;margin:8px 0;text-align:right;
-}
-.achievement.unlocked{
-background:linear-gradient(135deg,#245b37,#123b2a);
-border-color:#65d58a;
-}
-.achievement small,.task small{
-display:block;color:#d9d9d9;margin-top:5px;line-height:1.5;
-}
-.task{
-background:#182d50;border:1px solid #55739c;
-border-radius:10px;padding:11px;margin:8px 0;text-align:right;
-}
-.task.done{border-color:#65d58a;background:#17442d}
 </style>
 </head>
+
+<body>
+
+<div id="developerWelcome">
+ <div class="welcomeFrame">
+  <div class="welcomeTitle">تحية خاصة</div>
+  <div class="welcomeName">للمطوّر ياسر الفاعوري 👑</div>
+  <div style="color:#d8b56b">صانع لعبة من سيربح الشلن؟</div>
+  <img class="welcomePhoto" src="saddam.jpg" alt="صورة الترحيب"
+       onerror="this.style.display='none'">
+  <div class="welcomeCaption">شكراً لكم على دعم اللعبة</div>
+  <h2 style="color:#d8b56b">من سيربح الشلن؟</h2>
+ </div>
+</div>
+
+<div class="screen">
+
+<section id="home">
+ <h1>💰 من سيربح الشلن؟</h1>
+ <div class="panel">
+  <h2>مرحباً بك في المسابقة الكبرى</h2>
+  <p>15 سؤالاً من المتوسط إلى الصعب</p>
+  <div class="money">رصيدك: <span id="balance">0</span> شلن</div>
+  <button class="start" onclick="startGame()">ابدأ اللعب ▶</button>
+ </div>
+ <div class="menuButtons">
+  <button onclick="showScreen('shop')">🛒 المتجر</button>
+  <button onclick="showScreen('achievements')">🏆 الإنجازات</button>
+  <button onclick="showScreen('tasks')">📋 المهام</button>
+  <button onclick="showScreen('help')">❓ المساعدة</button>
+ </div>
+</section>
+
+<section id="game" class="hidden">
+ <h1>💰 المسابقة</h1>
+ <div class="panel">
+  <div>السؤال <span id="number">1</span> من 15</div>
+  <h2 id="question"></h2>
+  <div class="answers" id="answers"></div>
+  <div id="message"></div>
+  <div class="tools">
+   <button onclick="useFifty()">✂️ حذف إجابتين</button>
+   <button onclick="useAudience()">👥 الجمهور</button>
+   <button onclick="useSkip()">⏭️ تخطي</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>سلم الجوائز</h3>
+  <div id="ladder"></div>
+ </div>
+ <button onclick="backHome()">🏠 القائمة الرئيسية</button>
+</section>
+
+<section id="shop" class="hidden">
+ <h1>🛒 المتجر</h1>
+ <div class="panel">
+  <div class="money">رصيدك: <span id="shopBalance">0</span> شلن</div>
+  <div class="achievement">
+   <b>✂️ حذف إجابتين</b>
+   <small>السعر: 150 شلن</small>
+   <button onclick="buyItem('fifty',150)">شراء</button>
+  </div>
+  <div class="achievement">
+   <b>👥 مساعدة الجمهور</b>
+   <small>السعر: 100 شلن</small>
+   <button onclick="buyItem('audience',100)">شراء</button>
+  </div>
+  <div class="achievement">
+   <b>⏭️ تخطي سؤال</b>
+   <small>السعر: 250 شلن</small>
+   <button onclick="buyItem('skip',250)">شراء</button>
+  </div>
+  <h3>🎒 أدواتك</h3>
+  <p id="inventory"></p>
+ </div>
+ <button onclick="showScreen('home')">رجوع</button>
+</section>
+
+<section id="achievements" class="hidden">
+ <h1>🏆 الإنجازات</h1>
+ <div class="panel">
+  <p id="achievementCount"></p>
+  <div id="achievementList"></div>
+ </div>
+ <button onclick="showScreen('home')">رجوع</button>
+</section>
+
+<section id="tasks" class="hidden">
+ <h1>📋 المهام</h1>
+ <div class="panel"><div id="taskList"></div></div>
+ <button onclick="showScreen('home')">رجوع</button>
+</section>
+
+<section id="help" class="hidden">
+ <h1>❓ صندوق المساعدة</h1>
+ <div class="panel">
+  <div style="font-size:45px">👨‍💻</div>
+  <h2>حساب المطوّر</h2>
+  <h3 style="color:#ffd34e">ياسر الفاعوري</h3>
+  <button onclick="window.open('https://www.instagram.com/u.tis/','_blank')">
+   📸 Instagram: @u.tis
+  </button>
+ </div>
+ <button onclick="showScreen('home')">رجوع</button>
+</section>
+
+<section id="end" class="hidden">
+ <h1 id="endTitle">انتهت اللعبة!</h1>
+ <div class="panel">
+  <div style="font-size:55px" id="endIcon">🏆</div>
+  <h2 id="endMessage"></h2>
+  <div class="money" id="earned"></div>
+  <button class="start" onclick="startGame()">العب مرة أخرى</button>
+  <button onclick="showScreen('home')">القائمة الرئيسية</button>
+ </div>
+</section>
+
+</div>
+
+<script>
+const prizes=Array.from({length:15},(_,i)=>(i+1)*100);
+
+const questions=[
+ {q:"ما الدولة التي تقع فيها مدينة إسطنبول؟",a:["اليونان","تركيا","بلغاريا","رومانيا"],c:1},
+ {q:"ما العنصر الكيميائي الذي رمزه Na؟",a:["النيتروجين","الصوديوم","النيكل","النيون"],c:1},
+ {q:"كم عدد عظام جسم الإنسان البالغ تقريباً؟",a:["186","206","226","246"],c:1},
+ {q:"ما أكبر دولة في العالم من حيث المساحة؟",a:["الصين","كندا","روسيا","أمريكا"],c:2},
+ {q:"من مؤلف كتاب المقدمة؟",a:["ابن سينا","ابن خلدون","الجاحظ","الفارابي"],c:1},
+ {q:"ما الكوكب الذي يمتلك أكبر عدد معروف من الحلقات؟",a:["المريخ","المشتري","زحل","الأرض"],c:2},
+ {q:"ما ناتج 15 × 14؟",a:["200","210","215","220"],c:1},
+ {q:"في أي عام انتهت الحرب العالمية الثانية؟",a:["1943","1944","1945","1946"],c:2},
+ {q:"ما عاصمة أستراليا؟",a:["سيدني","ملبورن","كانبرا","بيرث"],c:2},
+ {q:"ما اسم العملية التي تصنع بها النباتات غذاءها؟",a:["التنفس","البناء الضوئي","التبخر","الهضم"],c:1},
+ {q:"ما اللغة الرسمية في البرازيل؟",a:["الإسبانية","البرتغالية","الفرنسية","الإنجليزية"],c:1},
+ {q:"أي عالم وضع قوانين الحركة الثلاثة؟",a:["أينشتاين","نيوتن","غاليليو","أرخميدس"],c:1},
+ {q:"ما العدد الأولي الذي يأتي بعد 47؟",a:["49","51","53","55"],c:2},
+ {q:"ما اسم أعمق نقطة معروفة في المحيطات؟",a:["خندق ماريانا","خندق بورتوريكو","خندق اليابان","خندق تونغا"],c:0},
+ {q:"ما قيمة مجموع زوايا الشكل السداسي؟",a:["540 درجة","600 درجة","720 درجة","900 درجة"],c:2}
+];
+
+const achievements=[
+ {id:"first",name:"البداية",desc:"أجب عن أول سؤال بشكل صحيح"},
+ {id:"smart",name:"الذكي",desc:"أجب عن 5 أسئلة صحيحة في مباراة واحدة"},
+ {id:"genius",name:"العبقري",desc:"اربح الجائزة النهائية 1500 شلن"},
+ {id:"fool",name:"الغبي",desc:"اخسر 3 مباريات متتالية من السؤال الأول"},
+ {id:"rich",name:"جامع الشلن",desc:"اجمع 1000 شلن في رصيدك"},
+ {id:"perfect",name:"الأسطورة",desc:"أكمل 15 سؤالاً دون استخدام المساعدات"}
+];
+
+const tasks=[
+ {id:"play",name:"ابدأ المغامرة",desc:"العب مباراة واحدة",target:1},
+ {id:"answers",name:"نشاط ذهني",desc:"أجب عن 5 أسئلة صحيحة",target:5},
+ {id:"win",name:"الفائز",desc:"اربح مباراة كاملة",target:1}
+];
+
+function loadData(){
+ try{
+  return JSON.parse(localStorage.getItem("shalonGame"))||{};
+ }catch(e){return {}}
+}
+let data=loadData();
+data.balance=data.balance||0;
+data.inventory=data.inventory||{fifty:0,audience:0,skip:0};
+data.unlocked=data.unlocked||[];
+data.progress=data.progress||{play:0,answers:0,win:0};
+data.firstLosses=data.firstLosses||0;
+
+let index=0,correctCount=0,usedTools=false;
+let fiftyFree=false,audienceFree=false,answered=false;
+
+function save(){
+ localStorage.setItem("shalonGame",JSON.stringify(data));
+ updateBalance();
+}
+function updateBalance(){
+ document.getElementById("balance").textContent=data.balance;
+ document.getElementById("shopBalance").textContent=data.balance;
+}
+function showScreen(id){
+ document.querySelectorAll(".screen section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="shop")renderInventory();
+ if(id==="achievements")renderAchievements();
+ if(id==="tasks")renderTasks();
+ updateBalance();
+}
+function startGame(){
+ index=0;correctCount=0;usedTools=false;
+ fiftyFree=true;audienceFree=true;answered=false;
+ data.progress.play++;
+ save();
+ showScreen("game");
+ makeLadder();
+ showQuestion();
+}
+function makeLadder(){
+ document.getElementById("ladder").innerHTML=prizes.map((p,i)=>
+ `<div class="level" id="level${i}">${p} شلن</div>`
+ ).reverse().join("");
+}
+function showQuestion(){
+ answered=false;
+ document.getElementById("number").textContent=index+1;
+ document.getElementById("question").textContent=questions[index].q;
+ document.getElementById("message").textContent="";
+ document.getElementById("answers").innerHTML="";
+ questions[index].a.forEach((a,i)=>{
+  let b=document.createElement("button");
+  b.className="answer";
+  b.textContent=["أ","ب","ج","د"][i]+" : "+a;
+  b.onclick=()=>chooseAnswer(i,b);
+  document.getElementById("answers").appendChild(b);
+ });
+ document.querySelectorAll(".level").forEach(x=>x.classList.remove("active"));
+ let active=document.getElementById("level"+index);
+ if(active)active.classList.add("active");
+}
+function chooseAnswer(i,button){
+ if(answered)return;
+ answered=true;
+ let q=questions[index];
+ let buttons=document.querySelectorAll(".answer");
+ buttons.forEach(b=>b.disabled=true);
+ if(i===q.c){
+  button.classList.add("correct");
+  correctCount++;
+  data.progress.answers++;
+  if(index===0)unlock("first");
+  if(correctCount>=5)unlock("smart");
+  document.getElementById("message").textContent="إجابة صحيحة! 🎉";
+  save();renderTasks();
+  setTimeout(()=>{
+   index++;
+   if(index===15)winGame();
+   else showQuestion();
+  },900);
+ }else{
+  button.classList.add("wrong");
+  buttons[q.c].classList.add("correct");
+  document.getElementById("message").textContent="إجابة خاطئة!";
+  setTimeout(loseGame,1200);
+ }
+}
+function useFifty(){
+ if(answered)return;
+ if(fiftyFree)fiftyFree=false;
+ else if(data.inventory.fifty>0)data.inventory.fifty--;
+ else return alert("لا تملك أداة حذف إجابتين!");
+ let q=questions[index];
+ let wrong=[0,1,2,3].filter(i=>i!==q.c);
+ wrong.sort(()=>Math.random()-.5);
+ wrong.slice(0,2).forEach(i=>{
+  document.querySelectorAll(".answer")[i].disabled=true;
+ });
+ usedTools=true;save();
+}
+function useAudience(){
+ if(answered)return;
+ if(audienceFree)audienceFree=false;
+ else if(data.inventory.audience>0)data.inventory.audience--;
+ else return alert("لا تملك مساعدة الجمهور!");
+ let q=questions[index];
+ let votes=[10,10,10,10];
+ votes[q.c]=70;
+ alert("تصويت الجمهور:\n"+votes.map((v,i)=>["أ","ب","ج","د"][i]+" : "+v+"%").join("\n"));
+ usedTools=true;save();
+}
+function useSkip(){
+ if(answered)return;
+ if(data.inventory.skip<=0)return alert("لا تملك أداة تخطي السؤال!");
+ data.inventory.skip--;
+ usedTools=true;
+ index++;
+ save();
+ if(index>=15)winGame();
+ else showQuestion();
+}
+function winGame(){
+ data.firstLosses=0;
+ data.balance+=1500;
+ data.progress.win++;
+ unlock("genius");
+ if(!usedTools)unlock("perfect");
+ if(data.balance>=1000)unlock("rich");
+ save();renderTasks();
+ finish("🏆","مبروك! فزت بالجائزة الكبرى!",1500);
+}
+function loseGame(){
+ if(index===0){
+  data.firstLosses++;
+  if(data.firstLosses>=3){
+   unlock("fool");
+   data.firstLosses=0;
+  }
+ }else{
+  data.firstLosses=0;
+ }
+ save();
+ finish("😢","انتهت محاولتك!",0);
+}
+function finish(icon,msg,money){
+ document.getElementById("endIcon").textContent=icon;
+ document.getElementById("endMessage").textContent=msg;
+ document.getElementById("earned").textContent="ربحت: "+money+" شلن";
+ showScreen("end");
+}
+function backHome(){showScreen("home")}
+function buyItem(type,price){
+ if(data.balance<price)return alert("رصيدك لا يكفي!");
+ data.balance-=price;
+ data.inventory[type]++;
+ save();renderInventory();
+ alert("تم الشراء بنجاح! 🎉");
+}
+function renderInventory(){
+ document.getElementById("inventory").textContent=
+ "حذف إجابتين: "+data.inventory.fifty+
+ " | الجمهور: "+data.inventory.audience+
+ " | التخطي: "+data.inventory.skip;
+}
+function unlock(id){
+ if(data.unlocked.includes(id))return;
+ data.unlocked.push(id);
+ save();
+}
+function renderAchievements(){
+ document.getElementById("achievementCount").textContent=
+ "أنجزت "+data.unlocked.length+" من 6 إنجازات";
+ document.getElementById("achievementList").innerHTML=
+ achievements.map(a=>{
+  let done=data.unlocked.includes(a.id);
+  return `<div class="achievement ${done?"unlocked":""}">
+  ${done?"✅":"🔒"} <b>${a.name}</b><small>${a.desc}</small>
+  </div>`;
+ }).join("");
+}
+function renderTasks(){
+ document.getElementById("taskList").innerHTML=
+ tasks.map(t=>{
+  let done=data.progress[t.id]>=t.target;
+  return `<div class="task ${done?"done":""}">
+  ${done?"✅":"📌"} <b>${t.name}</b>
+  <small>${t.desc}</small>
+  <small>التقدم: ${Math.min(data.progress[t.id],t.target)} / ${t.target}</small>
+  </div>`;
+ }).join("");
+}
+
+updateBalance();
+setTimeout(()=>{
+ document.getElementById("developerWelcome").style.display="none";
+},5000);
+</script>
+
+</body>
+</html>
