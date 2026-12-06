@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>من سيربح الشلن؟</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle,#174d88,#02091e 75%);color:white;font-family:Arial;text-align:center;min-height:100vh;padding:12px}
+.screen{max-width:650px;margin:auto}
+h1{color:#ffd34e;text-shadow:0 0 15px #d99a00;font-size:30px}
+.panel{background:linear-gradient(135deg,#123c73,#06132e);border:2px solid #d8aa35;border-radius:16px;padding:17px;margin:14px 0}
+button{border:2px solid #e7bd4b;border-radius:12px;background:linear-gradient(135deg,#174c8e,#081a3e);color:white;padding:14px;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.start{background:linear-gradient(135deg,#e5b52d,#875400);font-size:22px;margin:20px}
+.hidden{display:none}
+#question{font-size:21px;line-height:1.7}
+.answers{display:grid;grid-template-columns:1fr;gap:10px;margin-top:15px}
+.answer{width:100%;text-align:right}
+.correct{background:#147a36!important}
+.wrong{background:#a51c28!important}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+.tools button{font-size:14px;padding:10px}
+#ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:15px}
+.level{background:#102c55;border:1px solid #bd943c;padding:9px;border-radius:8px;font-size:13px}
+.level.active{background:#b47c12}
+#message{color:#ffdb60;min-height:28px;font-size:18px;margin:12px}
+
+#developerWelcome{
+  position:fixed; inset:0; z-index:99999; display:flex; align-items:center;
+  justify-content:center; padding:18px; overflow:hidden; background:
+  radial-gradient(ellipse at 50% 48%,#242424 0%,#101010 42%,#020203 100%);
+  color:#f4f0e6; animation:welcomeFadeIn .45s ease-out both;
+}
+#developerWelcome:before,#developerWelcome:after{
+  content:""; position:absolute; width:75vw; height:75vw; border-radius:50%;
+  background:rgba(190,190,190,.055); filter:blur(65px); pointer-events:none;
+}
+#developerWelcome:before{top:-24%;left:-20%}
+#developerWelcome:after{bottom:-28%;right:-18%;background:rgba(170,135,65,.07)}
+.welcomeFrame{
+  position:relative; z-index:1; width:min(100%,470px); min-height:min(88vh,850px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px 18px; border:1px solid rgba(205,165,76,.75); border-radius:22px;
+  box-shadow:0 0 35px rgba(0,0,0,.8),inset 0 0 30px rgba(190,150,65,.055);
+  background:linear-gradient(145deg,rgba(24,24,24,.92),rgba(4,4,5,.96));
+}
+.welcomeTitle{font-size:clamp(25px,6vw,38px);font-weight:900;color:#d8b56b;text-shadow:0 0 16px rgba(205,165,76,.25)}
+.welcomeName{margin:8px 0 18px;font-size:clamp(23px,5.5vw,33px);font-weight:900;color:#fff;letter-spacing:.3px}
+.welcomePhoto{
+  display:block;width:min(100%,330px);max-height:58vh;object-fit:contain;
+  border:2px solid #b9954e;border-radius:14px;background:#080808;
+  box-shadow:0 0 24px rgba(0,0,0,.75),0 0 18px rgba(190,150,65,.12);
+}
+.welcomeCaption{margin-top:18px;color:#c9ad72;font-size:15px;font-weight:700}
+@keyframes welcomeFadeIn{from{opacity:0}to{opacity:1}}
+@media(max-height:650px){.welcomeFrame{min-height:94vh;padding:12px}.welcomePhoto{max-height:48vh}.welcomeName{margin:5px 0 10px}.welcomeCaption{margin-top:10px}}
+
+</style>
+</head>
+<body>
+
+<div id="developerWelcome" aria-label="ترحيب بالمطور">
+  <div class="welcomeSmoke"></div>
+  <div class="welcomeFrame">
+    <div class="welcomeTitle">تحية للمطور</div>
+    <div class="welcomeName">ياسر الفاعوري</div>
+    <img class="welcomePhoto" src="developer.png" alt="صورة الترحيب بالمطور">
+    <div class="welcomeCaption">ستبدأ اللعبة بعد قليل...</div>
+  </div>
+</div>
+
+
+<div class="screen">
+<section id="home">
+<h1>🏆 من سيربح الشلن؟</h1>
+<div class="panel"><h2>أهلاً بك في المسابقة الكبرى!</h2><p>أجب عن 15 سؤالاً واربح الشلن.</p><p>100 سؤال مختلف بانتظارك!</p></div>
+<button class="start" onclick="startGame()">ابدأ اللعب</button>
+</section>
+<section id="game" class="hidden">
+<h1>🏆 من سيربح الشلن؟</h1>
+<div class="panel"><div id="progress">السؤال 1 من 15</div><h2 id="prize"></h2><h2 id="question"></h2></div>
+<div class="answers" id="answers"></div><div id="message"></div>
+<div class="tools"><button onclick="fifty()">50:50</button><button onclick="audience()">الجمهور</button><button onclick="friend()">اتصال بصديق</button></div>
+<div class="panel"><h3>💰 سلم الجوائز</h3><div id="ladder"></div></div>
+<button onclick="quitGame()">انسحاب وجمع الجائزة</button>
+</section>
+<section id="end" class="hidden">
+<h1 id="endTitle">🏆 انتهت اللعبة</h1><div class="panel"><h2 id="finalPrize"></h2><p id="endText"></p></div>
+<button class="start" onclick="startGame()">العب مرة أخرى</button>
+</section>
+</div>
+<script>
+const questions=[
+["ما عاصمة الأردن؟",["عمان","دمشق","القاهرة","بيروت"],0],
+["كم عدد أيام الأسبوع؟",["5","6","7","8"],2],
+["ما أكبر كوكب؟",["الأرض","المشتري","المريخ","عطارد"],1],
+["ما لون السماء غالباً؟",["أخضر","أزرق","أحمر","أسود"],1],
+["كم عدد أشهر السنة؟",["10","11","12","13"],2],
+["ما عاصمة سوريا؟",["حلب","حمص","دمشق","اللاذقية"],2],
+["ما الحيوان المعروف بسفينة الصحراء؟",["الحصان","الجمل","الأسد","الفيل"],1],
+["كم يساوي 5+5؟",["8","9","10","11"],2],
+["ما أسرع حيوان بري؟",["الأسد","الفهد","الحصان","النمر"],1],
+["ما الكوكب الأحمر؟",["الزهرة","المريخ","زحل","الأرض"],1],
+["كم عدد حروف اللغة العربية؟",["26","27","28","29"],2],
+["ما عاصمة مصر؟",["الإسكندرية","القاهرة","الجيزة","أسوان"],1],
+["ما أكبر محيط؟",["الأطلسي","الهندي","الهادئ","المتجمد"],2],
+["ما الحيوان الذي ينتج العسل؟",["النمل","النحل","الفراشة","الذباب"],1],
+["كم عدد أرجل العنكبوت؟",["6","8","10","4"],1],
+["ما عاصمة فرنسا؟",["روما","مدريد","باريس","لندن"],2],
+["ما ناتج 9×9؟",["72","81","90","99"],1],
+["ما الغاز الذي نتنفسه؟",["الأكسجين","الهيدروجين","الهيليوم","النيتروجين"],0],
+["ما أكبر قارة؟",["أفريقيا","آسيا","أوروبا","أستراليا"],1],
+["كم عدد ألوان قوس قزح؟",["5","6","7","8"],2],
+["من مخترع المصباح الكهربائي الشهير؟",["أديسون","نيوتن","أينشتاين","غراهام"],0],
+["ما عاصمة العراق؟",["البصرة","بغداد","الموصل","أربيل"],1],
+["ما الحيوان الملقب بملك الغابة؟",["النمر","الأسد","الفيل","الدب"],1],
+["كم عدد الكواكب في المجموعة الشمسية؟",["7","8","9","10"],1],
+["ما أكبر حيوان في العالم؟",["الفيل","الحوت الأزرق","الزرافة","القرش"],1],
+["ما عاصمة السعودية؟",["جدة","مكة","الرياض","الدمام"],2],
+["كم ضلعاً للمثلث؟",["2","3","4","5"],1],
+["ما اللغة الرسمية في البرازيل؟",["الإسبانية","البرتغالية","الإنجليزية","الفرنسية"],1],
+["ما العضو المسؤول عن ضخ الدم؟",["الرئة","القلب","الكبد","المعدة"],1],
+["ما أقرب كوكب إلى الشمس؟",["الأرض","الزهرة","عطارد","المريخ"],2],
+["كم عدد أسنان الإنسان البالغ غالباً؟",["28","30","32","36"],2],
+["ما عاصمة إيطاليا؟",["روما","ميلانو","نابولي","البندقية"],0],
+["ما الحيوان الذي يُسمى صديق الإنسان؟",["القط","الكلب","الحصان","الأرنب"],1],
+["ما وحدة قياس شدة التيار الكهربائي؟",["الفولت","الأمبير","الواط","المتر"],1],
+["ما أكبر دولة عربية مساحة؟",["السعودية","السودان","الجزائر","مصر"],2],
+["من كتب رواية البؤساء؟",["فيكتور هوغو","شكسبير","تولستوي","ديكنز"],0],
+["ما عاصمة اليابان؟",["بكين","سيول","طوكيو","بانكوك"],2],
+["كم دقيقة في الساعة؟",["30","45","60","90"],2],
+["ما المعدن السائل في درجة حرارة الغرفة؟",["الحديد","الزئبق","النحاس","الذهب"],1],
+["ما اسم صغير الأسد؟",["جرو","شبل","مهر","حمل"],1],
+["ما أكبر عضو في جسم الإنسان؟",["القلب","الجلد","الكبد","الرئة"],1],
+["ما عاصمة تركيا؟",["إسطنبول","أنقرة","إزمير","بورصة"],1],
+["كم يساوي 12×12؟",["124","144","134","154"],1],
+["ما الكوكب المشهور بحلقاته؟",["زحل","المريخ","عطارد","الأرض"],0],
+["ما اسم البحر الذي يفصل السعودية عن أفريقيا؟",["الأحمر","الميت","العربي","المتوسط"],0],
+["من رسم لوحة الموناليزا؟",["بيكاسو","ليوناردو دافنشي","فان غوخ","رامبرانت"],1],
+["ما عاصمة ألمانيا؟",["ميونخ","برلين","هامبورغ","فرانكفورت"],1],
+["ما الحيوان الذي يمتلك خرطوماً؟",["الزرافة","الفيل","وحيد القرن","فرس النهر"],1],
+["كم عدد أضلاع الشكل السداسي؟",["5","6","7","8"],1],
+["ما أكبر صحراء حارة في العالم؟",["غوبي","الصحراء الكبرى","الربع الخالي","كالاهاري"],1],
+["ما عاصمة أستراليا؟",["سيدني","ملبورن","كانبيرا","بيرث"],2],
+["من وضع نظرية النسبية؟",["نيوتن","أينشتاين","غاليليو","داروين"],1],
+["ما العنصر الكيميائي رمزه O؟",["الذهب","الأكسجين","الفضة","الحديد"],1],
+["كم عدد عظام جسم الإنسان البالغ تقريباً؟",["106","206","306","406"],1],
+["ما أطول نهر في العالم وفق التصنيف الشائع؟",["النيل","الأمازون","الفرات","الدانوب"],0],
+["ما عاصمة كندا؟",["تورونتو","أوتاوا","فانكوفر","مونتريال"],1],
+["من مؤلف مسرحية روميو وجولييت؟",["شكسبير","موليير","سوفوكليس","غوته"],0],
+["ما وحدة قياس القوة؟",["الجول","النيوتن","الواط","الأمبير"],1],
+["ما الدولة التي تشتهر ببرج بيزا المائل؟",["فرنسا","إيطاليا","إسبانيا","اليونان"],1],
+["ما اسم المجرة التي تقع فيها الأرض؟",["أندروميدا","درب التبانة","المثلث","المرأة المسلسلة"],1],
+["ما عاصمة النرويج؟",["أوسلو","ستوكهولم","هلسنكي","كوبنهاغن"],0],
+["كم عدد الكروموسومات لدى الإنسان؟",["23","44","46","48"],2],
+["ما العلم الذي يدرس الزلازل؟",["الأحياء","علم الزلازل","الفلك","الجيولوجيا فقط"],1],
+["ما اسم العملية التي تصنع بها النباتات غذاءها؟",["التنفس","البناء الضوئي","التبخر","الهضم"],1],
+["من أول إنسان مشى على سطح القمر؟",["يوري غاغارين","نيل أرمسترونغ","باز ألدرين","جون غلين"],1],
+["ما عاصمة الأرجنتين؟",["ليما","بوينس آيرس","سانتياغو","مونتيفيديو"],1],
+["ما أصغر دولة في العالم من حيث المساحة؟",["موناكو","الفاتيكان","مالطا","سان مارينو"],1],
+["ما اسم أكبر قمر لكوكب زحل؟",["تيتان","غانيميد","أوروبا","آيو"],0],
+["ما العنصر الأكثر وفرة في الكون؟",["الأكسجين","الهيدروجين","الكربون","الهيليوم"],1],
+["في أي عام انتهت الحرب العالمية الثانية؟",["1943","1944","1945","1946"],2],
+["ما عاصمة سويسرا؟",["زيورخ","جنيف","برن","لوزان"],2],
+["ما اسم العالم الذي اكتشف البنسلين؟",["باستور","ألكسندر فلمنغ","كوخ","مندل"],1],
+["ما العدد الأولي الزوجي الوحيد؟",["0","1","2","4"],2],
+["أي طبقة من الغلاف الجوي تحتوي على طبقة الأوزون؟",["التروبوسفير","الستراتوسفير","الميزوسفير","الثرموسفير"],1],
+["ما أعمق نقطة معروفة في المحيطات؟",["خندق بورتوريكو","تشالنجر ديب","خندق جاوة","بحر سارجاسو"],1],
+["من مؤلف كتاب أصل الأنواع؟",["داروين","نيوتن","فرويد","مندل"],0],
+["ما عاصمة آيسلندا؟",["أوسلو","ريكيافيك","تالين","دبلن"],1],
+["ما وحدة قياس المقاومة الكهربائية؟",["الفولت","الأوم","الأمبير","الكولوم"],1],
+["أي كوكب يمتلك أطول يوم؟",["عطارد","الزهرة","المريخ","نبتون"],1],
+["ما اسم المعاهدة التي أنهت الحرب العالمية الأولى رسمياً مع ألمانيا؟",["فرساي","باريس","لوزان","فيينا"],0],
+["ما الدولة التي تضم مدينة ماتشو بيتشو؟",["المكسيك","بيرو","تشيلي","بوليفيا"],1],
+["ما الرمز الكيميائي للصوديوم؟",["S","Na","So","N"],1],
+["كم عدد حجرات قلب الإنسان؟",["2","3","4","5"],2],
+["ما عاصمة نيوزيلندا؟",["أوكلاند","ويلينغتون","كرايستشيرش","كوينزتاون"],1],
+["من العالم الذي صاغ قوانين الحركة الثلاثة؟",["أينشتاين","نيوتن","فاراداي","ماكسويل"],1],
+["ما اسم أكبر قمر في المجموعة الشمسية؟",["تيتان","غانيميد","القمر","كاليستو"],1],
+["أي حضارة بنت مدينة البتراء؟",["الرومان","الأنباط","الفراعنة","الإغريق"],1],
+["ما اسم المضيق الذي يفصل آسيا عن أمريكا الشمالية؟",["جبل طارق","بيرينغ","هرمز","ملقا"],1],
+["ما العنصر الكيميائي ذو العدد الذري 79؟",["الفضة","الذهب","البلاتين","النحاس"],1],
+["ما اسم أول قمر صناعي أُطلق إلى الفضاء؟",["أبولو 11","سبوتنيك 1","فوستوك 1","إكسبلورر 1"],1],
+["ما عاصمة منغوليا؟",["أولان باتور","طشقند","بيشكيك","دوشنبه"],0],
+["ما اسم الظاهرة التي ينحني فيها الضوء عند انتقاله بين وسطين؟",["الانعكاس","الانكسار","الحيود","التداخل"],1],
+["من كتب الإلياذة؟",["هوميروس","أفلاطون","أرسطو","هيرودوت"],0],
+["ما وحدة قياس التردد؟",["الجول","الهرتز","النيوتن","الباسكال"],1],
+["ما اسم أكبر بركان نشط في العالم من حيث الحجم؟",["إتنا","مونا لوا","فيزوف","سترومبولي"],1],
+["ما عاصمة إثيوبيا؟",["نيروبي","أديس أبابا","أسمرة","كمبالا"],1],
+["أي غاز يُستخدم غالباً في ملء المناطيد؟",["الهيليوم","الأكسجين","الكلور","ثاني أكسيد الكربون"],0],
+["ما اسم العالم المسلم الذي اشتهر بتأسيس علم الجبر؟",["الخوارزمي","ابن سينا","الرازي","ابن الهيثم"],0],
+["ما البحر الذي لا تحده سواحل برية؟",["بحر العرب","بحر سارجاسو","البحر الأحمر","بحر البلطيق"],1],
+["ما اسم أصغر عظمة في جسم الإنسان؟",["الركاب","الفخذ","الزند","الترقوة"],0]
+];
+const prizes=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+let round=[],index=0,earned=0,used=false,locked=false;
+function startGame(){round=[...questions].sort(()=>Math.random()-.5).slice(0,15);index=0;earned=0;used=false;locked=false;document.getElementById("home").classList.add("hidden");document.getElementById("end").classList.add("hidden");document.getElementById("game").classList.remove("hidden");buildLadder();showQuestion()}
+function buildLadder(){document.getElementById("ladder").innerHTML=prizes.map((p,i)=>`<div class="level" id="level${i}">${i+1}. ${p.toLocaleString("en-US")} شلن</div>`).join("")}
+function showQuestion(){locked=false;used=false;let q=round[index];document.getElementById("progress").textContent=`السؤال ${index+1} من 15`;document.getElementById("prize").textContent=`الجائزة: ${prizes[index].toLocaleString("en-US")} شلن`;document.getElementById("question").textContent=q[0];document.getElementById("message").textContent="";document.querySelectorAll(".level").forEach(x=>x.classList.remove("active"));document.getElementById("level"+index).classList.add("active");let box=document.getElementById("answers");box.innerHTML="";q[1].forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=["أ","ب","ج","د"][i]+" : "+a;b.onclick=()=>choose(i,b);box.appendChild(b)})}
+function choose(i,b){if(locked)return;locked=true;let q=round[index],buttons=document.querySelectorAll(".answer");buttons[q[2]].classList.add("correct");if(i!==q[2]){b.classList.add("wrong");document.getElementById("message").textContent="❌ إجابة خاطئة!";setTimeout(()=>finish(false),1400);return}earned=prizes[index];document.getElementById("message").textContent="✅ إجابة صحيحة! أحسنت!";setTimeout(()=>{index++;if(index===15)finish(true);else showQuestion()},1100)}
+function fifty(){if(locked||used)return;used=true;let q=round[index],wrong=[0,1,2,3].filter(x=>x!==q[2]);wrong.sort(()=>Math.random()-.5);let buttons=document.querySelectorAll(".answer");wrong.slice(0,2).forEach(i=>buttons[i].style.visibility="hidden");document.getElementById("message").textContent="تم حذف إجابتين."}
+function audience(){if(locked)return;let q=round[index],correct=q[2],percent=[10,15,20,15];percent[correct]=55;document.getElementById("message").textContent="📊 تصويت الجمهور: "+percent.map((p,i)=>["أ","ب","ج","د"][i]+": "+p+"%").join(" | ")}
+function friend(){if(locked)return;let q=round[index];document.getElementById("message").textContent="📞 صديقك يقول: أعتقد أن الإجابة "+["أ","ب","ج","د"][q[2]]+" هي الصحيحة!"}
+function finish(win){document.getElementById("game").classList.add("hidden");document.getElementById("end").classList.remove("hidden");document.getElementById("endTitle").textContent=win?"🏆 مليونير الشلن!":"انتهت المسابقة";document.getElementById("finalPrize").textContent="ربحت "+earned.toLocaleString("en-US")+" شلن";document.getElementById("endText").textContent=win?"أجبت عن جميع الأسئلة بنجاح!":"حظاً أوفر في المرة القادمة!"}
+function quitGame(){if(locked)return;finish(false)}
+</script>
+
+<script>
+window.addEventListener("load", function () {
+  window.setTimeout(function () {
+    var welcome = document.getElementById("developerWelcome");
+    if (welcome) {
+      welcome.style.transition = "opacity .45s ease";
+      welcome.style.opacity = "0";
+      window.setTimeout(function(){ welcome.remove(); }, 480);
+    }
+  }, 5000);
+});
+</script>
+
+</body>
+</html>
